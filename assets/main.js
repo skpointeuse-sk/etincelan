@@ -167,16 +167,66 @@ document.querySelectorAll('[data-footprints]').forEach(canvas => {
   revealEls.forEach(el => io.observe(el));
 })();
 
-// ---- Formulaire de contact ----
+// ---- Formulaire de contact : email via Formspree + WhatsApp prérempli vers Carole ----
 (function(){
   const form = document.getElementById('contactForm');
   if(!form) return;
   const status = document.getElementById('formStatus');
-  form.addEventListener('submit', function(e){
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalBtnText = submitBtn ? submitBtn.textContent : '';
+  const WA_NUMBER = '33635297905';
+  const SERVICES = { 'numerologie': 'Numérologie', 'theta': 'ThetaHealing', 'les-deux': 'Les deux / je ne sais pas encore' };
+
+  function val(id){ const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  function whatsappUrl(){
+    const lignes = [
+      "Bonjour Carole, je viens du site Etinc'Elan et je souhaite prendre rendez-vous.",
+      '',
+      'Nom : ' + val('fname') + ' ' + val('lname'),
+      'Email : ' + val('email')
+    ];
+    if(val('phone')) lignes.push('Téléphone : ' + val('phone'));
+    lignes.push('Prestation : ' + (SERVICES[val('service')] || val('service')));
+    lignes.push('', val('message'));
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lignes.join('\n'));
+  }
+
+  form.addEventListener('submit', async function(e){
     e.preventDefault();
-    status.textContent = "Merci ! 🌟 Votre message est bien arrivé, Carole vous répond très vite.";
-    status.style.color = "#B0552A";
-    form.reset();
-    // TODO backend: brancher sur Supabase (table "contacts") une fois le projet connecté
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+
+    // Ouvert dans le clic, sinon le navigateur bloque la fenêtre.
+    const waLink = whatsappUrl();
+    window.open(waLink, '_blank', 'noopener');
+
+    if(status){ status.textContent = "Envoi en cours…"; status.style.color = "#B0552A"; }
+    if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = "Envoi en cours…"; }
+
+    let emailOk = false;
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+      emailOk = response.ok;
+    } catch(err){ emailOk = false; }
+
+    if(status){
+      status.textContent = '';
+      const t = document.createElement('span');
+      t.textContent = emailOk
+        ? "Merci, votre message est bien arrivé. Pensez à appuyer sur Envoyer dans WhatsApp pour une réponse plus rapide. "
+        : "L'envoi par email n'a pas abouti. Envoyez votre message par WhatsApp : ";
+      const a = document.createElement('a');
+      a.href = waLink; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = "ouvrir WhatsApp";
+      a.style.textDecoration = 'underline';
+      status.appendChild(t); status.appendChild(a);
+      status.style.color = emailOk ? "#B0552A" : "#c0392b";
+    }
+    if(emailOk) form.reset();
+    if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
   });
 })();
