@@ -29,6 +29,9 @@
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.etincelan.fr/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://www.etincelan.fr/contact.html"}]}
+</script>
 </head>
 <body>
 
@@ -69,13 +72,14 @@
         </div>
         <form class="contact-form" id="contactForm" action="https://formspree.io/f/xdeknkvg" method="POST">
           <input type="hidden" name="_subject" value="Nouvelle demande de rendez-vous depuis etincelan.fr">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
           <div class="field-row">
-            <div class="field"><label for="fname">Prénom</label><input id="fname" name="fname" type="text" required></div>
-            <div class="field"><label for="lname">Nom</label><input id="lname" name="lname" type="text" required></div>
+            <div class="field"><label for="fname">Prénom</label><input id="fname" name="fname" type="text" maxlength="80" autocomplete="given-name" required></div>
+            <div class="field"><label for="lname">Nom</label><input id="lname" name="lname" type="text" maxlength="80" autocomplete="family-name" required></div>
           </div>
           <div class="field-row">
-            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
-            <div class="field"><label for="phone">Téléphone (optionnel)</label><input id="phone" name="phone" type="tel"></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" autocomplete="email" required></div>
+            <div class="field"><label for="phone">Téléphone (optionnel)</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel"></div>
           </div>
           <div class="field">
             <label for="service">Ce qui vous intéresse</label>
@@ -85,7 +89,7 @@
               <option value="les-deux">Les deux / je ne sais pas encore</option>
             </select>
           </div>
-          <div class="field"><label for="message">Votre message</label><textarea id="message" name="message" placeholder="Dites-en un peu plus sur ce qui vous amène..." required></textarea></div>
+          <div class="field"><label for="message">Votre message</label><textarea id="message" name="message" maxlength="3000" placeholder="Dites-en un peu plus sur ce qui vous amène..." required></textarea></div>
           <div class="consent"><input type="checkbox" id="consent" required style="margin-top:3px;"><label for="consent">J'accepte que ces informations soient utilisées par Etinc'Elan pour me recontacter.</label></div>
           <button type="submit" class="btn btn-corail submit-btn">Envoyer 😊</button>
           <div class="form-status" id="formStatus"></div>

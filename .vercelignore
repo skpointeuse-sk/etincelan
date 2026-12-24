@@ -1,0 +1,6 @@
+# copies périmées et fichiers de travail, non publiés
+preview_*.png
+sk.html
+/main.js
+/style.css
+/assets/*.html
